@@ -3,7 +3,7 @@
 # (Render u otro) todo lo que necesita backend: /api, /auth, /uploads, /webhooks y /healthz.
 # El navegador ve un solo dominio (el de Netlify), así que la cookie de sesión funciona sin CORS.
 #
-# BACKEND_URL_PLACEHOLDER se reemplaza al compilar por la variable de entorno BACKEND_URL
+# El servidor está fijo: https://propdesk-api-0z6d.onrender.com (no depende de la variable BACKEND_URL).
 # (scripts/netlify-build.sh). No la edites a mano: configurala en Netlify → Site configuration → Environment variables.
 
 [build]
@@ -17,35 +17,35 @@
 # El servidor rechaza los pedidos sin firma, así nadie puede saltear Netlify.
 [[redirects]]
   from = "/api/*"
-  to = "BACKEND_URL_PLACEHOLDER/api/:splat"
+  to = "https://propdesk-api-0z6d.onrender.com/api/:splat"
   status = 200
   force = true
   signed = "NETLIFY_PROXY_SECRET"
 
 [[redirects]]
   from = "/auth/*"
-  to = "BACKEND_URL_PLACEHOLDER/auth/:splat"
+  to = "https://propdesk-api-0z6d.onrender.com/auth/:splat"
   status = 200
   force = true
   signed = "NETLIFY_PROXY_SECRET"
 
 [[redirects]]
   from = "/uploads/*"
-  to = "BACKEND_URL_PLACEHOLDER/uploads/:splat"
+  to = "https://propdesk-api-0z6d.onrender.com/uploads/:splat"
   status = 200
   force = true
   signed = "NETLIFY_PROXY_SECRET"
 
 [[redirects]]
   from = "/webhooks/*"
-  to = "BACKEND_URL_PLACEHOLDER/webhooks/:splat"
+  to = "https://propdesk-api-0z6d.onrender.com/webhooks/:splat"
   status = 200
   force = true
   signed = "NETLIFY_PROXY_SECRET"
 
 [[redirects]]
   from = "/healthz"
-  to = "BACKEND_URL_PLACEHOLDER/healthz"
+  to = "https://propdesk-api-0z6d.onrender.com/healthz"
   status = 200
   force = true
   signed = "NETLIFY_PROXY_SECRET"
