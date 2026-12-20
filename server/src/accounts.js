@@ -2,7 +2,7 @@
 import crypto from 'node:crypto';
 import { Router } from 'express';
 import { rateLimit } from 'express-rate-limit';
-import { cfg } from './config.js';
+import { cfg, enabled } from './config.js';
 import { q, one, tx } from './db.js';
 import { requireAuth, requireRole, login, wrap } from './auth.js';
 import { createOrgFor, loadContext, publicUser } from './users.js';
@@ -61,7 +61,8 @@ accounts.post('/api/auth/signup', strict, wrap(async (req, res) => {
     if (!inv && !orgName) return { error: 'Ingresá el nombre de tu inmobiliaria.' };
     const existing = (await c.query('SELECT id, email_verified_at FROM users WHERE lower(email) = $1', [email])).rows[0];
     if (existing) return { exists: true };
-    const verified = !!inv; // el link de invitación ya prueba que el email es suyo
+    // El link de invitación ya prueba que el email es suyo. Sin SMTP no hay forma de confirmar: se da por verificado.
+    const verified = !!inv || !enabled.email;
     const u = (await c.query('INSERT INTO users (name, email, password_hash, email_verified_at) VALUES ($1, $2, $3, CASE WHEN $4 THEN now() END) RETURNING *', [name, email, hash, verified])).rows[0];
     if (inv) await acceptInvite(c, inv, u.id); else await createOrgFor(c, u, orgName);
     return { user: u, verified, token: verified ? null : await issueToken(c, u.id, 'verify_email', 48) };

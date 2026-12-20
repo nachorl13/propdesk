@@ -42,20 +42,24 @@ export const enabled = {
   google: !!(cfg.google.id && cfg.google.secret),
   facebook: !!(cfg.meta.appId && cfg.meta.appSecret),
   whatsapp: !!(cfg.meta.appSecret && cfg.waVerifyToken),
+  // Sin SMTP no se pueden mandar emails: las cuentas nuevas quedan verificadas al crearse y los enlaces
+  // (recuperar contraseña, invitaciones) se escriben en el log del servidor.
+  email: !!cfg.smtpUrl,
 };
 
 // En producción se exige la configuración crítica: mejor no arrancar que arrancar inseguro.
 export function validateConfig() {
-  const errors = [];
+  const errors = [], warnings = [];
   if (production) {
     if (cfg.sessionSecret.length < 32) errors.push('SESSION_SECRET debe tener al menos 32 caracteres.');
     if (!/^[0-9a-f]{64}$/i.test(cfg.tokenKey)) errors.push('TOKEN_KEY debe ser de 64 caracteres hexadecimales (32 bytes).');
     if (!cfg.baseUrl.startsWith('https://')) errors.push('BASE_URL debe usar https:// en producción.');
-    if (!enabled.facebook) errors.push('META_APP_ID y META_APP_SECRET son obligatorios (la conexión con Facebook es obligatoria).');
-    if (!cfg.smtpUrl) errors.push('SMTP_URL es obligatorio (verificación de email, recuperación de contraseña e invitaciones).');
+    if (!enabled.facebook) warnings.push('Falta META_APP_ID o META_APP_SECRET: la conexión con Facebook queda desactivada hasta que los cargues.');
+    if (!cfg.smtpUrl) warnings.push('Falta SMTP_URL: no se envían emails. Las cuentas nuevas quedan verificadas sin confirmar el email y los enlaces de recuperación e invitación se escriben en este log.');
     if (!['disk', 'db'].includes(cfg.storage)) errors.push('STORAGE debe ser "disk" o "db".');
     if (cfg.netlifyProxySecret && cfg.netlifyProxySecret.length < 32) errors.push('NETLIFY_PROXY_SECRET debe tener al menos 32 caracteres.');
-    if (!/@/.test(cfg.mailFrom) || cfg.mailFrom.includes('localhost')) errors.push('MAIL_FROM debe ser una dirección real, por ejemplo: PropDesk <hola@tudominio.com>.');
+    if (cfg.smtpUrl && (!/@/.test(cfg.mailFrom) || cfg.mailFrom.includes('localhost'))) errors.push('MAIL_FROM debe ser una dirección real, por ejemplo: PropDesk <hola@tudominio.com>.');
   }
+  if (warnings.length) console.warn('Aviso de configuración:\n - ' + warnings.join('\n - '));
   if (errors.length) { console.error('Configuración inválida:\n - ' + errors.join('\n - ')); process.exit(1); }
 }

@@ -70,8 +70,8 @@ Si después usás un dominio propio, por ejemplo `app.tuinmobiliaria.com`, se ca
 | `SMTP_URL` y `MAIL_FROM` | Los de tu proveedor de email (paso 7) |
 | `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET` | Opcionales. Si los dejás vacíos, no aparece "Continuar con Google" |
 
-4. Tocá **Apply**. Render construye la imagen Docker y arranca el servidor. Cuando el estado diga **Live**, copiá su dirección, por ejemplo `https://propdesk-api.onrender.com`. Esa es tu `BACKEND_URL`.
-5. Para probarlo, abrí `https://propdesk-api.onrender.com/healthz`. Tiene que mostrar `{"ok":true}`. Cualquier otra dirección del servidor responde "Acceso directo no permitido", y eso está bien: solo se entra por Netlify.
+4. Tocá **Apply**. Render construye la imagen Docker y arranca el servidor. Cuando el estado diga **Live**, copiá su dirección, por ejemplo `https://propdesk-api-0z6d.onrender.com` (Render agrega letras al final si el nombre ya estaba tomado: usá la que te muestre). Esa es tu `BACKEND_URL`.
+5. Para probarlo, abrí `https://<tu-servicio>.onrender.com/healthz`. Tiene que mostrar `{"ok":true}`. Cualquier otra dirección del servidor responde "Acceso directo no permitido", y eso está bien: solo se entra por Netlify.
 
 Si en los logs ves `Configuración inválida`, te falta una variable o tiene un formato incorrecto. El mensaje dice cuál es.
 
@@ -79,7 +79,7 @@ Si en los logs ves `Configuración inválida`, te falta una variable o tiene un 
 
 1. En netlify.com, tocá **Add new project → Import an existing project → GitHub** y elegí `propdesk`. Netlify detecta solo la configuración de `netlify.toml`: comando `sh scripts/netlify-build.sh` y carpeta `dist`.
 2. Antes de publicar, en **Environment variables**, agregá:
-   - `BACKEND_URL` = `https://propdesk-api.onrender.com`.
+   - `BACKEND_URL` = `https://propdesk-api-0z6d.onrender.com` (la dirección de tu servicio en Render).
    - `NETLIFY_PROXY_SECRET` = el mismo valor que pusiste en Render. En "Scopes" dejá marcadas todas las opciones: tiene que incluir **Builds** y **Runtime**.
 3. Tocá **Deploy**.
 4. En **Project configuration → Change project name**, poné `propdesk-nacho`, el nombre del paso 3.

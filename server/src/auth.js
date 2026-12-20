@@ -31,9 +31,10 @@ export const requireAuth = wrap(async (req, res, next) => {
   req.ctx = ctx; next();
 });
 export const requireRole = (...roles) => (req, res, next) => roles.includes(req.ctx.role) ? next() : res.status(403).json({ error: 'No tenés permisos para esta acción.' });
-// El uso del panel exige la cuenta de Facebook conectada (requisito del producto).
+// El uso del panel exige la cuenta de Facebook conectada (requisito del producto),
+// salvo que la integración todavía no esté configurada en el servidor (sin META_APP_ID/SECRET).
 export const requireFacebook = (req, res, next) => requireAuth(req, res, () => {
-  if (!req.ctx.fb?.user_token_enc) return res.status(403).json({ error: 'Conectá tu cuenta de Facebook para continuar.', code: 'FB_NOT_CONNECTED' });
+  if (enabled.facebook && !req.ctx.fb?.user_token_enc) return res.status(403).json({ error: 'Conectá tu cuenta de Facebook para continuar.', code: 'FB_NOT_CONNECTED' });
   next();
 });
 

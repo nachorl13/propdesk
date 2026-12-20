@@ -976,7 +976,7 @@
     }
     const u = API.user;
     if (!u) return loginScreen();
-    if (!u.facebook.connected) return showGate(`<h1>Conectá tu cuenta de Facebook</h1>
+    if (API.features.facebook && !u.facebook.connected) return showGate(`<h1>Conectá tu cuenta de Facebook</h1>
       <p class="muted">Hola ${esc(u.name.split(' ')[0])}. PropDesk publica las propiedades en la página de Facebook de la inmobiliaria, así que este paso es obligatorio.</p>
       <ul class="tips"><li>Vamos a pedir permiso para ver tus páginas y publicar en ellas.</li><li>Nunca publicamos nada sin que lo confirmes.</li></ul>
       ${API.features.facebook ? `<button class="btn fb" id="gconn">${icon('fb')} Conectar Facebook</button>` : '<p class="errmsg">La integración con Facebook todavía no está configurada en el servidor. Avisale al administrador.</p>'}
