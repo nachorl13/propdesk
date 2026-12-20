@@ -1,0 +1,56 @@
+# PropDesk: despliegue completo (PostgreSQL + PropDesk + Caddy con HTTPS automático).
+# Uso:  cp .env.example .env   (completar)   &&   docker compose up -d --build
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: propdesk
+      POSTGRES_USER: propdesk
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Definí POSTGRES_PASSWORD en .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./backups:/backups
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U propdesk -d propdesk"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      BASE_URL: https://${DOMAIN:?Definí DOMAIN en .env}
+      DATABASE_URL: postgres://propdesk:${POSTGRES_PASSWORD}@db:5432/propdesk
+      UPLOAD_DIR: /app/server/data/uploads
+    expose:
+      - "3000"
+    volumes:
+      - uploads:/app/server/data/uploads
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - app
+    environment:
+      DOMAIN: ${DOMAIN}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  pgdata:
+  uploads:
+  caddy_data:
+  caddy_config:

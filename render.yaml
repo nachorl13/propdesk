@@ -1,0 +1,45 @@
+# Blueprint de Render para el servidor de PropDesk (Node + Express). La base de datos va en Neon (PostgreSQL gratis
+# que no vence) o en cualquier PostgreSQL: pegá su cadena de conexión en DATABASE_URL.
+# Render → New → Blueprint → elegí este repositorio. Las variables marcadas sync: false te las pide al crear.
+services:
+  - type: web
+    name: propdesk-api
+    runtime: docker
+    region: virginia      # misma zona que la base de Neon (AWS US East 1) para que responda rápido
+    plan: free            # para uso real conviene un plan pago: el gratis se duerme tras 15 min sin visitas
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: STORAGE
+        value: db          # el disco de Render se borra: las fotos se guardan en PostgreSQL
+      - key: DATABASE_SSL
+        value: "true"
+      - key: MIGRATE_ON_START
+        value: "true"
+      - key: TRUST_PROXY
+        value: "1"
+      - key: BASE_URL
+        sync: false        # la dirección de Netlify, ej.: https://propdesk.netlify.app
+      - key: DATABASE_URL
+        sync: false        # cadena de conexión de Neon (postgresql://...?sslmode=require)
+      - key: NETLIFY_PROXY_SECRET
+        sync: false        # el mismo valor que en Netlify (openssl rand -hex 32)
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: TOKEN_KEY
+        sync: false        # 64 caracteres hexadecimales (openssl rand -hex 32). No lo cambies después.
+      - key: META_APP_ID
+        sync: false
+      - key: META_APP_SECRET
+        sync: false
+      - key: WHATSAPP_VERIFY_TOKEN
+        generateValue: true
+      - key: SMTP_URL
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false

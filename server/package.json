@@ -1,0 +1,24 @@
+{
+  "name": "propdesk-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "PropDesk: backend (Node.js + Express + PostgreSQL) con login social, Facebook y WhatsApp.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/server.js",
+    "dev": "node --watch --env-file-if-exists=.env src/server.js",
+    "migrate": "node --env-file-if-exists=.env src/migrate.js"
+  },
+  "dependencies": {
+    "connect-pg-simple": "^10.0.0",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "express-session": "^1.19.0",
+    "helmet": "^9.0.0",
+    "nodemailer": "^10.6.8",
+    "pg": "^8.23.1"
+  }
+}

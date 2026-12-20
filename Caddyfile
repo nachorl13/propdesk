@@ -1,0 +1,5 @@
+# Proxy inverso con HTTPS automático (Let's Encrypt). DOMAIN se define en .env
+{$DOMAIN} {
+	encode gzip zstd
+	reverse_proxy app:3000
+}

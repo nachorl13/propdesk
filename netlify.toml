@@ -1,0 +1,65 @@
+# PropDesk en Netlify: Netlify sirve las pantallas (HTML/CSS/JS) y reenvía al servidor de PropDesk
+# (Render u otro) todo lo que necesita backend: /api, /auth, /uploads, /webhooks y /healthz.
+# El navegador ve un solo dominio (el de Netlify), así que la cookie de sesión funciona sin CORS.
+#
+# BACKEND_URL_PLACEHOLDER se reemplaza al compilar por la variable de entorno BACKEND_URL
+# (scripts/netlify-build.sh). No la edites a mano: configurala en Netlify → Site configuration → Environment variables.
+
+[build]
+  command = "sh scripts/netlify-build.sh"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Cada pedido reenviado va firmado (header x-nf-sign) con la variable NETLIFY_PROXY_SECRET.
+# El servidor rechaza los pedidos sin firma, así nadie puede saltear Netlify.
+[[redirects]]
+  from = "/api/*"
+  to = "BACKEND_URL_PLACEHOLDER/api/:splat"
+  status = 200
+  force = true
+  signed = "NETLIFY_PROXY_SECRET"
+
+[[redirects]]
+  from = "/auth/*"
+  to = "BACKEND_URL_PLACEHOLDER/auth/:splat"
+  status = 200
+  force = true
+  signed = "NETLIFY_PROXY_SECRET"
+
+[[redirects]]
+  from = "/uploads/*"
+  to = "BACKEND_URL_PLACEHOLDER/uploads/:splat"
+  status = 200
+  force = true
+  signed = "NETLIFY_PROXY_SECRET"
+
+[[redirects]]
+  from = "/webhooks/*"
+  to = "BACKEND_URL_PLACEHOLDER/webhooks/:splat"
+  status = 200
+  force = true
+  signed = "NETLIFY_PROXY_SECRET"
+
+[[redirects]]
+  from = "/healthz"
+  to = "BACKEND_URL_PLACEHOLDER/healthz"
+  status = 200
+  force = true
+  signed = "NETLIFY_PROXY_SECRET"
+
+# Encabezados de seguridad de las pantallas (los mismos que pone el servidor cuando sirve el frontend).
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com https://*.fbcdn.net https://platform-lookaside.fbsbx.com; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests"
+    Strict-Transport-Security = "max-age=31536000; includeSubDomains"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "no-cache"

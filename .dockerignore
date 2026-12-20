@@ -1,0 +1,9 @@
+**/node_modules
+**/.env
+server/data
+backups
+scripts
+*.md
+.git
+Caddyfile
+docker-compose.yml
