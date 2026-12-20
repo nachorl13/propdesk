@@ -1,3 +1,4 @@
+# Sitio de producción: propdeskarg (https://propdeskarg.netlify.app), backend en https://propdesk-api.onrender.com
 # PropDesk en Netlify: Netlify sirve las pantallas (HTML/CSS/JS) y reenvía al servidor de PropDesk
 # (Render u otro) todo lo que necesita backend: /api, /auth, /uploads, /webhooks y /healthz.
 # El navegador ve un solo dominio (el de Netlify), así que la cookie de sesión funciona sin CORS.
