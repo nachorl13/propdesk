@@ -1,4 +1,4 @@
-# Sitio de producción: propdeskarg (https://propdeskarg.netlify.app), backend en https://propdesk-api-0z6d.onrender.com
+# Sitio de producción: argpropdesk (https://argpropdesk.netlify.app), backend en https://propdesk-api-0z6d.onrender.com
 # PropDesk en Netlify: Netlify sirve las pantallas (HTML/CSS/JS) y reenvía al servidor de PropDesk
 # (Render u otro) todo lo que necesita backend: /api, /auth, /uploads, /webhooks y /healthz.
 # El navegador ve un solo dominio (el de Netlify), así que la cookie de sesión funciona sin CORS.
@@ -13,42 +13,44 @@
 [build.environment]
   NODE_VERSION = "22"
 
-# Cada pedido reenviado va firmado (header x-nf-sign) con la variable NETLIFY_PROXY_SECRET.
-# El servidor rechaza los pedidos sin firma, así nadie puede saltear Netlify.
+# Cada pedido reenviado lleva el header X-PropDesk-Proxy con el valor de la variable NETLIFY_PROXY_SECRET
+# (scripts/netlify-build.sh lo inserta al compilar; este archivo no se publica). El servidor rechaza los
+# pedidos sin ese header, así nadie puede saltear Netlify. Antes se usaba la firma "signed" de Netlify,
+# pero en este sitio devolvía 500.
 [[redirects]]
   from = "/api/*"
   to = "https://propdesk-api-0z6d.onrender.com/api/:splat"
   status = 200
   force = true
-  signed = "NETLIFY_PROXY_SECRET"
+  headers = {X-PropDesk-Proxy = "NETLIFY_PROXY_SECRET_PLACEHOLDER"}
 
 [[redirects]]
   from = "/auth/*"
   to = "https://propdesk-api-0z6d.onrender.com/auth/:splat"
   status = 200
   force = true
-  signed = "NETLIFY_PROXY_SECRET"
+  headers = {X-PropDesk-Proxy = "NETLIFY_PROXY_SECRET_PLACEHOLDER"}
 
 [[redirects]]
   from = "/uploads/*"
   to = "https://propdesk-api-0z6d.onrender.com/uploads/:splat"
   status = 200
   force = true
-  signed = "NETLIFY_PROXY_SECRET"
+  headers = {X-PropDesk-Proxy = "NETLIFY_PROXY_SECRET_PLACEHOLDER"}
 
 [[redirects]]
   from = "/webhooks/*"
   to = "https://propdesk-api-0z6d.onrender.com/webhooks/:splat"
   status = 200
   force = true
-  signed = "NETLIFY_PROXY_SECRET"
+  headers = {X-PropDesk-Proxy = "NETLIFY_PROXY_SECRET_PLACEHOLDER"}
 
 [[redirects]]
   from = "/healthz"
   to = "https://propdesk-api-0z6d.onrender.com/healthz"
   status = 200
   force = true
-  signed = "NETLIFY_PROXY_SECRET"
+  headers = {X-PropDesk-Proxy = "NETLIFY_PROXY_SECRET_PLACEHOLDER"}
 
 # Encabezados de seguridad de las pantallas (los mismos que pone el servidor cuando sirve el frontend).
 [[headers]]
