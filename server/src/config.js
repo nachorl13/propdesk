@@ -35,6 +35,8 @@ export const cfg = {
     // "Administrar todo en tu página" en la app de Meta, y App Review para usuarios que no son de la app.
     pageScopes: ['pages_show_list', 'pages_manage_posts', 'pages_read_engagement'],
   },
+  // true: para usar el panel hay que conectar Facebook. Por defecto no: Facebook solo hace falta para publicar.
+  requireFacebook: env('REQUIRE_FACEBOOK') === 'true',
   waVerifyToken: env('WHATSAPP_VERIFY_TOKEN'),
   smtpUrl: env('SMTP_URL'),
   mailFrom: env('MAIL_FROM', 'PropDesk <no-responder@localhost>'),
@@ -47,6 +49,7 @@ export const enabled = {
   // Sin SMTP no se pueden mandar emails: las cuentas nuevas quedan verificadas al crearse y los enlaces
   // (recuperar contraseña, invitaciones) se escriben en el log del servidor.
   email: !!cfg.smtpUrl,
+  requireFacebook: !!(cfg.meta.appId && cfg.meta.appSecret) && cfg.requireFacebook,
 };
 
 // En producción se exige la configuración crítica: mejor no arrancar que arrancar inseguro.

@@ -54,7 +54,7 @@ En desarrollo, si no configurás `SMTP_URL`, los emails (verificación, recupera
 - **Ingreso:** con email y contraseña, con Google o con Facebook. Si el email coincide, todas las formas de ingreso entran a la misma cuenta.
 - **Recuperar contraseña:** se envía un enlace de un solo uso que vence en 1 hora. Al usarlo se cierran las demás sesiones.
 - **Equipo:** el dueño o un administrador invita por email a agentes o administradores (la invitación vence en 7 días). Desde Configuración se pueden cambiar roles, quitar personas y cancelar invitaciones.
-- **Conexión de Facebook obligatoria** después de ingresar (solo si el servidor tiene `META_APP_ID` y `META_APP_SECRET`).
+- **Facebook opcional:** PropDesk se usa sin conectar Facebook; hace falta solo para publicar en una página. Con `REQUIRE_FACEBOOK=true` (y Meta configurado) se vuelve obligatorio conectarlo después de ingresar.
 - **Permisos de Facebook en dos pasos:** para entrar o registrarse se piden solo `public_profile` y `email`. Los permisos de páginas (`pages_show_list`, `pages_manage_posts`, `pages_read_engagement`) se piden recién al tocar **Vincular mis páginas** en Configuración, y requieren el caso de uso de páginas en la app de Meta. La página para publicar se elige en ese momento o más tarde.
 - **Contraseñas:** se guardan con scrypt (incluido en Node, N=2^15) y deben tener un mínimo de 10 caracteres. Se rechazan las contraseñas comunes y las que contienen el email.
 - **Privacidad:** las respuestas no revelan qué emails están registrados (registro duplicado, recuperación y reenvío responden igual).

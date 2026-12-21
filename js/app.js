@@ -740,10 +740,13 @@
             <button class="btn y">Invitar</button></form>` : ''}
         </div>
         <div class="panel"><h2>${icon('fb')} Facebook</h2>
+          ${!fb.connected ? `<div class="stat"><span>Estado</span><b class="down">Sin conectar</b></div>
+            <p class="muted">PropDesk funciona sin Facebook. Conectalo cuando quieras publicar las propiedades en la página de la inmobiliaria.</p>
+            ${API.features.facebook ? `<div class="row"><button class="btn fb" data-act="reconnect">${icon('fb')} Conectar Facebook</button></div>` : '<p class="muted">La integración con Facebook todavía no está configurada en el servidor.</p>'}` : `
           <div class="stat"><span>Cuenta</span><b>${esc(fb.name || u.name)}</b></div>
           ${fb.pages.length ? `<label style="margin:12px 0">Página donde se publican ventas y alquileres<select id="cpage">${fb.pageId ? '' : '<option value="">Elegí una página</option>'}${fb.pages.map(p => opt(p.id, fb.pageId, p.name)).join('')}</select></label>`
             : '<p class="muted">Todavía no hay páginas vinculadas: podés usar PropDesk, pero no publicar en Facebook. Para publicar, vinculá la página de la inmobiliaria (Facebook te va a pedir permiso para administrarla).</p>'}
-          <div class="row"><button class="btn fb" data-act="fbpages">${icon('fb')} ${fb.pages.length ? 'Actualizar páginas' : 'Vincular mis páginas'}</button><button class="btn ghost" data-act="reconnect">Volver a conectar</button><button class="btn danger" data-act="fbout">Desconectar</button></div>
+          <div class="row"><button class="btn fb" data-act="fbpages">${icon('fb')} ${fb.pages.length ? 'Actualizar páginas' : 'Vincular mis páginas'}</button><button class="btn ghost" data-act="reconnect">Volver a conectar</button><button class="btn danger" data-act="fbout">Desconectar</button></div>`}
         </div>
         <div class="panel"><h2>${icon('wa')} WhatsApp Business</h2>
           <div class="stat"><span>Estado</span><b class="${wa.configured ? 'up' : 'down'}">${wa.configured ? 'Conectado ' + esc(wa.displayPhone) : 'Sin conectar'}</b></div>
@@ -806,7 +809,7 @@
       if (a === 'fbpages') API.connectFacebook(true);
       if (a === 'logout') API.logout();
       if (a === 'waout') confirmBox('¿Desconectar WhatsApp? Dejarán de llegar mensajes a la bandeja.', 'Desconectar', async () => { try { await API.deleteWhatsAppAccount(); vConn(); } catch (err) { toast(err.message); } });
-      if (a === 'fbout') confirmBox('¿Desconectar Facebook? Vas a tener que conectarlo de nuevo para seguir usando PropDesk.', 'Desconectar', async () => { try { await API.disconnectFacebook(); boot(); } catch (err) { toast(err.message); } });
+      if (a === 'fbout') confirmBox('¿Desconectar Facebook? Vas a tener que conectarlo de nuevo para publicar en Facebook.', 'Desconectar', async () => { try { await API.disconnectFacebook(); boot(); } catch (err) { toast(err.message); } });
       const rm = t.closest('[data-rm]');
       if (rm) confirmBox(`¿Quitar a ${rm.dataset.name} del equipo?`, 'Quitar', async () => { try { await API.removeMember(rm.dataset.rm); toast('Persona quitada del equipo'); loadTeam(); } catch (err) { toast(err.message); } });
       const c = t.closest('[data-cancel]');
@@ -977,7 +980,7 @@
     }
     const u = API.user;
     if (!u) return loginScreen();
-    if (API.features.facebook && !u.facebook.connected) return showGate(`<h1>Conectá tu cuenta de Facebook</h1>
+    if (API.features.requireFacebook && !u.facebook.connected) return showGate(`<h1>Conectá tu cuenta de Facebook</h1>
       <p class="muted">Hola ${esc(u.name.split(' ')[0])}. PropDesk publica las propiedades en la página de Facebook de la inmobiliaria, así que este paso es obligatorio.</p>
       <ul class="tips"><li>Vamos a pedir permiso para ver tus páginas y publicar en ellas.</li><li>Nunca publicamos nada sin que lo confirmes.</li></ul>
       ${API.features.facebook ? `<button class="btn fb" id="gconn">${icon('fb')} Conectar Facebook</button>` : '<p class="errmsg">La integración con Facebook todavía no está configurada en el servidor. Avisale al administrador.</p>'}

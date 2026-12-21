@@ -129,7 +129,7 @@ properties.post('/api/properties/:id/facebook', wrap(async (req, res) => {
   const id = +req.params.id, ctx = req.ctx;
   const prop = await one('SELECT id FROM properties WHERE id = $1 AND org_id = $2', [id, ctx.orgId]);
   if (!prop) return res.status(404).json({ error: 'La propiedad no existe.' });
-  const page = ctx.pages.find(p => p.page_id === ctx.fb.selected_page_id);
+  const page = ctx.pages.find(p => p.page_id === ctx.fb?.selected_page_id);
   if (!page) return res.status(403).json({ error: 'Elegí en Configuración la página de Facebook donde se publica.', code: 'FB_NO_PAGE' });
   const message = String(req.body?.message || '').trim().slice(0, 5000);
   const files = await photoFiles(id, req.body?.photos, 10);
