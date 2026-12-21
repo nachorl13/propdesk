@@ -20,6 +20,7 @@ function checkState(req) {
   if (!o || !req.query.state || o.state !== req.query.state || Date.now() - o.at > 10 * 60e3) return null;
   return o;
 }
+const PAGES_HELP = 'No se pudieron vincular tus páginas de Facebook. Aceptá todos los permisos, y si Facebook muestra "Invalid Scopes", agregá a tu app de Meta el caso de uso para administrar páginas.';
 const fail = (res, msg) => res.redirect('/?error=' + encodeURIComponent(msg));
 export const login = (req, uid) => new Promise((ok, ko) => req.session.regenerate(e => { if (e) return ko(e); req.session.uid = uid; req.session.save(e2 => e2 ? ko(e2) : ok()); }));
 
@@ -69,15 +70,21 @@ auth.get('/auth/facebook', (req, res) => {
   if (!enabled.facebook) return fail(res, 'La integración con Facebook no está configurada.');
   const mode = req.query.mode === 'connect' ? 'connect' : 'login';
   if (mode === 'connect' && !req.session.uid) return fail(res, 'Iniciá sesión primero.');
+  const pages = mode === 'connect' && req.query.pages === '1';
+  const scope = [...cfg.meta.loginScopes, ...(pages ? cfg.meta.pageScopes : [])].join(',');
   const u = new URL(cfg.meta.dialogUrl);
-  const params = { client_id: cfg.meta.appId, redirect_uri: cfg.baseUrl + '/auth/facebook/callback', state: newState(req, { mode }), response_type: 'code', scope: cfg.meta.scopes.join(',') };
+  const params = { client_id: cfg.meta.appId, redirect_uri: cfg.baseUrl + '/auth/facebook/callback', state: newState(req, { mode, pages }), response_type: 'code', scope };
   if (req.query.rerequest) params.auth_type = 'rerequest';
   u.search = new URLSearchParams(params);
   res.redirect(u.href);
 });
 
 auth.get('/auth/facebook/callback', async (req, res) => {
-  if (req.query.error) return fail(res, 'Se canceló la conexión con Facebook.');
+  if (req.query.error) {
+    const wantedPages = !!req.session.oauth?.pages;
+    delete req.session.oauth;
+    return fail(res, wantedPages ? PAGES_HELP : 'Se canceló la conexión con Facebook.');
+  }
   const st = checkState(req);
   if (!st) return fail(res, 'La solicitud expiró. Probá de nuevo.');
   try {
@@ -88,8 +95,11 @@ auth.get('/auth/facebook/callback', async (req, res) => {
     const perms = await gget('/me/permissions', { access_token: token });
     const granted = new Set((perms.data || []).filter(p => p.status === 'granted').map(p => p.permission));
     const missing = ['pages_show_list', 'pages_manage_posts'].filter(p => !granted.has(p));
-    const acc = await gget('/me/accounts', { fields: 'id,name,access_token,tasks', limit: 100, access_token: token });
-    const pages = (acc.data || []).filter(p => !p.tasks || p.tasks.includes('CREATE_CONTENT'));
+    // Sin pages_show_list no se pueden leer las páginas: se deja intacto lo que ya estaba vinculado.
+    const syncPages = granted.has('pages_show_list');
+    const pages = syncPages
+      ? ((await gget('/me/accounts', { fields: 'id,name,access_token,tasks', limit: 100, access_token: token })).data || []).filter(p => !p.tasks || p.tasks.includes('CREATE_CONTENT'))
+      : [];
 
     let userId;
     if (st.mode === 'connect') {
@@ -106,6 +116,7 @@ auth.get('/auth/facebook/callback', async (req, res) => {
         ON CONFLICT (user_id) DO UPDATE SET fb_user_id = EXCLUDED.fb_user_id, name = EXCLUDED.name, user_token_enc = EXCLUDED.user_token_enc,
           token_expires_at = EXCLUDED.token_expires_at, missing_permissions = EXCLUDED.missing_permissions, updated_at = now()`,
         [userId, me.id, me.name, seal(token), long.expires_in ? new Date(Date.now() + long.expires_in * 1000) : null, missing]);
+      if (!syncPages) return false;
       const ids = pages.map(p => p.id);
       await c.query('DELETE FROM facebook_pages WHERE user_id = $1 AND NOT (page_id = ANY($2::text[]))', [userId, ids]);
       for (const p of pages) {
@@ -116,12 +127,13 @@ auth.get('/auth/facebook/callback', async (req, res) => {
       await c.query(`UPDATE facebook_connections SET selected_page_id = CASE
           WHEN selected_page_id = ANY($2::text[]) THEN selected_page_id
           WHEN cardinality($2::text[]) = 1 THEN ($2::text[])[1] ELSE NULL END WHERE user_id = $1`, [userId, ids]);
-      await c.query('INSERT INTO oauth_identities (user_id, provider, provider_user_id, email) VALUES ($1, $2, $3, $4) ON CONFLICT (provider, provider_user_id) DO NOTHING', [userId, 'facebook', me.id, me.email || null]);
       return false;
     });
     if (conflict) return fail(res, 'Esa cuenta de Facebook ya está vinculada a otro usuario.');
+    await q('INSERT INTO oauth_identities (user_id, provider, provider_user_id, email) VALUES ($1, $2, $3, $4) ON CONFLICT (provider, provider_user_id) DO NOTHING', [userId, 'facebook', me.id, me.email || null]);
     if (st.mode === 'login') await login(req, userId);
-    res.redirect(missing.length ? '/?error=' + encodeURIComponent('Faltan permisos para publicar en tus páginas. Volvé a conectar y aceptalos.') : '/');
+    if (st.pages && missing.length) return fail(res, PAGES_HELP);
+    res.redirect('/');
   } catch (e) {
     console.error('[facebook]', e.message);
     fail(res, 'No se pudo conectar con Facebook: ' + e.message);

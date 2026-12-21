@@ -742,8 +742,8 @@
         <div class="panel"><h2>${icon('fb')} Facebook</h2>
           <div class="stat"><span>Cuenta</span><b>${esc(fb.name || u.name)}</b></div>
           ${fb.pages.length ? `<label style="margin:12px 0">Página donde se publican ventas y alquileres<select id="cpage">${fb.pageId ? '' : '<option value="">Elegí una página</option>'}${fb.pages.map(p => opt(p.id, fb.pageId, p.name)).join('')}</select></label>`
-            : '<p class="muted">Tu cuenta no administra páginas de Facebook: vas a poder usar PropDesk, pero no publicar en Facebook.</p>'}
-          <div class="row"><button class="btn ghost" data-act="reconnect">Volver a conectar</button><button class="btn danger" data-act="fbout">Desconectar</button></div>
+            : '<p class="muted">Todavía no hay páginas vinculadas: podés usar PropDesk, pero no publicar en Facebook. Para publicar, vinculá la página de la inmobiliaria (Facebook te va a pedir permiso para administrarla).</p>'}
+          <div class="row"><button class="btn fb" data-act="fbpages">${icon('fb')} ${fb.pages.length ? 'Actualizar páginas' : 'Vincular mis páginas'}</button><button class="btn ghost" data-act="reconnect">Volver a conectar</button><button class="btn danger" data-act="fbout">Desconectar</button></div>
         </div>
         <div class="panel"><h2>${icon('wa')} WhatsApp Business</h2>
           <div class="stat"><span>Estado</span><b class="${wa.configured ? 'up' : 'down'}">${wa.configured ? 'Conectado ' + esc(wa.displayPhone) : 'Sin conectar'}</b></div>
@@ -803,6 +803,7 @@
     view.onclick = e => {
       const t = e.target, a = t.closest('[data-act]')?.dataset.act;
       if (a === 'reconnect') API.connectFacebook();
+      if (a === 'fbpages') API.connectFacebook(true);
       if (a === 'logout') API.logout();
       if (a === 'waout') confirmBox('¿Desconectar WhatsApp? Dejarán de llegar mensajes a la bandeja.', 'Desconectar', async () => { try { await API.deleteWhatsAppAccount(); vConn(); } catch (err) { toast(err.message); } });
       if (a === 'fbout') confirmBox('¿Desconectar Facebook? Vas a tener que conectarlo de nuevo para seguir usando PropDesk.', 'Desconectar', async () => { try { await API.disconnectFacebook(); boot(); } catch (err) { toast(err.message); } });

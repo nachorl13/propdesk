@@ -40,7 +40,8 @@ window.API = (() => {
   api.logout = async () => { await call('POST', '/auth/logout').catch(() => { }); location.href = '/'; };
 
   // ---------- Facebook ----------
-  api.connectFacebook = () => { location.href = '/auth/facebook?mode=connect'; };
+  // pages = true pide además los permisos para publicar en páginas (solo al vincular una página).
+  api.connectFacebook = pages => { location.href = '/auth/facebook?mode=connect' + (pages === true ? '&pages=1' : ''); };
   api.choosePage = pageId => call('POST', '/api/facebook/page', { pageId }).then(setUser);
   api.disconnectFacebook = () => call('POST', '/api/facebook/disconnect').then(setUser);
 

@@ -29,7 +29,11 @@ export const cfg = {
     appSecret: env('META_APP_SECRET'),
     dialogUrl: env('META_DIALOG_URL', `https://www.facebook.com/${v}/dialog/oauth`),
     graph: env('META_GRAPH_URL', `https://graph.facebook.com/${v}`),
-    scopes: ['public_profile', 'email', 'pages_show_list', 'pages_manage_posts', 'pages_read_engagement'],
+    // Para entrar o registrarse alcanza con el perfil y el email (listos en toda app de Meta).
+    loginScopes: ['public_profile', 'email'],
+    // Los permisos de páginas se piden solo al vincular una página: requieren el caso de uso
+    // "Administrar todo en tu página" en la app de Meta, y App Review para usuarios que no son de la app.
+    pageScopes: ['pages_show_list', 'pages_manage_posts', 'pages_read_engagement'],
   },
   waVerifyToken: env('WHATSAPP_VERIFY_TOKEN'),
   smtpUrl: env('SMTP_URL'),
