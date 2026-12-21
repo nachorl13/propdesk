@@ -17,8 +17,6 @@ export const cfg = {
   storage: env('STORAGE', 'disk'),
   // Saltos de proxy confiables delante del servidor (1 = Caddy o el balanceador de Render).
   trustProxy: +env('TRUST_PROXY', '1'),
-  // Si está definido, solo se aceptan pedidos firmados por el proxy de Netlify (header x-nf-sign).
-  netlifyProxySecret: env('NETLIFY_PROXY_SECRET'),
   google: {
     id: env('GOOGLE_CLIENT_ID'),
     secret: env('GOOGLE_CLIENT_SECRET'),
@@ -57,7 +55,6 @@ export function validateConfig() {
     if (!enabled.facebook) warnings.push('Falta META_APP_ID o META_APP_SECRET: la conexión con Facebook queda desactivada hasta que los cargues.');
     if (!cfg.smtpUrl) warnings.push('Falta SMTP_URL: no se envían emails. Las cuentas nuevas quedan verificadas sin confirmar el email y los enlaces de recuperación e invitación se escriben en este log.');
     if (!['disk', 'db'].includes(cfg.storage)) errors.push('STORAGE debe ser "disk" o "db".');
-    if (cfg.netlifyProxySecret && cfg.netlifyProxySecret.length < 32) errors.push('NETLIFY_PROXY_SECRET debe tener al menos 32 caracteres.');
     if (cfg.smtpUrl && (!/@/.test(cfg.mailFrom) || cfg.mailFrom.includes('localhost'))) errors.push('MAIL_FROM debe ser una dirección real, por ejemplo: PropDesk <hola@tudominio.com>.');
   }
   if (warnings.length) console.warn('Aviso de configuración:\n - ' + warnings.join('\n - '));

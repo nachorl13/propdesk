@@ -14,7 +14,6 @@ import { properties } from './properties.js';
 import { conversations } from './conversations.js';
 import { whatsapp, waWebhook } from './whatsapp.js';
 import { publicApi } from './public.js';
-import { netlifyGuard, secretFingerprint } from './netlify.js';
 import { read, isKey, mimeFor } from './storage.js';
 
 validateConfig();
@@ -42,8 +41,7 @@ app.use(helmet({
   strictTransportSecurity: cfg.production, // HSTS solo con HTTPS real
 }));
 
-app.use(netlifyGuard);
-// Las respuestas de la API y del login nunca se guardan en cachés intermedias (CDN de Netlify incluida).
+// Las respuestas de la API y del login nunca se guardan en cachés intermedias (CDN incluidas).
 app.use(['/api', '/auth'], (req, res, next) => { res.set('Cache-Control', 'private, no-store'); next(); });
 
 app.get('/healthz', async (req, res) => {
@@ -103,7 +101,6 @@ app.use((err, req, res, next) => {
 const server = app.listen(cfg.port, () => {
   console.log(`PropDesk escuchando en ${cfg.baseUrl} (puerto ${cfg.port})`);
   console.log('Integraciones:', Object.entries(enabled).map(([k, v]) => `${k}=${v ? 'sí' : 'no'}`).join(' '));
-  if (cfg.netlifyProxySecret) console.log('Proxy de Netlify: huella de NETLIFY_PROXY_SECRET =', secretFingerprint(cfg.netlifyProxySecret));
 });
 
 // Apagado ordenado (Docker/Kubernetes envían SIGTERM)

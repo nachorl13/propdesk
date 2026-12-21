@@ -16,11 +16,24 @@ docker compose up -d --build     # PostgreSQL + PropDesk + Caddy (HTTPS automát
 docker compose logs -f app
 ```
 
-La guía paso a paso para el lanzamiento está en **[LANZAMIENTO.md](LANZAMIENTO.md)**. Con `NODE_ENV=production` el servidor no arranca si falta un secreto, si `BASE_URL` no usa https o si no está configurado Meta.
+La guía paso a paso para el lanzamiento está en **[LANZAMIENTO.md](LANZAMIENTO.md)**. Con `NODE_ENV=production` el servidor no arranca si falta un secreto o si `BASE_URL` no usa https. Si faltan Meta o SMTP, arranca con esas funciones desactivadas y lo avisa en el log.
 
-### Netlify + Render + Neon (sin servidor propio)
+### Render + Neon (sin servidor propio)
 
-Netlify sirve las pantallas y reenvía `/api`, `/auth`, `/uploads` y `/webhooks` al servidor en Render; la base de datos va en Neon y las fotos se guardan dentro de PostgreSQL (`STORAGE=db`). Los pedidos reenviados van firmados (`NETLIFY_PROXY_SECRET`) y el servidor rechaza los que no vienen de Netlify. Guía paso a paso: **[NETLIFY.md](NETLIFY.md)**. Archivos: `netlify.toml`, `scripts/netlify-build.sh` y `render.yaml`.
+Un solo servicio de Render sirve las pantallas y la API desde la misma dirección (producción actual: `https://propdesk-api-0z6d.onrender.com`). La base de datos va en Neon y las fotos se guardan dentro de PostgreSQL (`STORAGE=db`), porque el disco de Render se borra en cada reinicio.
+
+1. En Render: **New → Blueprint** y elegí este repositorio. Toma la configuración de `render.yaml` (Docker, plan gratis, `healthCheckPath: /healthz`).
+2. Completá las variables que pide:
+   - `DATABASE_URL`: la cadena de conexión de Neon (`postgresql://...?sslmode=require`).
+   - `TOKEN_KEY`: 64 caracteres hexadecimales (`openssl rand -hex 32`). No la cambies después, porque cifra los tokens guardados.
+   - `BASE_URL`: la dirección que Render le asigna al servicio, con `https://` y sin `/` al final. Render agrega letras al nombre si ya estaba tomado (por ejemplo `propdesk-api-0z6d`), así que copiala del panel. Si no la sabés todavía, poné cualquier `https://` y corregila después del primer deploy.
+   - `META_APP_ID`, `META_APP_SECRET`, `SMTP_URL` y `MAIL_FROM` son opcionales para arrancar (ver abajo).
+3. Cuando el servicio esté *Live*, abrí `BASE_URL`: tiene que aparecer la pantalla de ingreso. `BASE_URL/healthz` responde `{"ok":true}`.
+4. Cada push a `main` redespliega solo.
+
+**Sin Meta o sin SMTP** el servidor arranca igual y avisa en el log: Facebook queda desactivado (no se exige conectarlo para usar el panel), y sin SMTP no se mandan emails, así que las cuentas nuevas quedan verificadas al crearse y los enlaces de recuperación e invitación se escriben en el log de Render. Cargá `SMTP_URL` y `MAIL_FROM` en cuanto puedas: sin verificación cualquiera puede registrarse con un email ajeno. En Meta, las direcciones van con `BASE_URL`: `BASE_URL/auth/facebook/callback` y el webhook `BASE_URL/webhooks/whatsapp`.
+
+El plan gratis se duerme tras 15 minutos sin visitas: el primer pedido después tarda unos 50 segundos.
 
 ### Desarrollo
 
@@ -37,11 +50,11 @@ En desarrollo, si no configurás `SMTP_URL`, los emails (verificación, recupera
 
 ## Cuentas y acceso
 
-- **Registro con email y contraseña:** cada registro crea su inmobiliaria y el usuario queda como dueño. La cuenta se activa al confirmar el email, con un enlace que vence en 48 h.
+- **Registro con email y contraseña:** cada registro crea su inmobiliaria y el usuario queda como dueño. La cuenta se activa al confirmar el email, con un enlace que vence en 48 h (sin `SMTP_URL`, queda activa al crearse).
 - **Ingreso:** con email y contraseña, con Google o con Facebook. Si el email coincide, todas las formas de ingreso entran a la misma cuenta.
 - **Recuperar contraseña:** se envía un enlace de un solo uso que vence en 1 hora. Al usarlo se cierran las demás sesiones.
 - **Equipo:** el dueño o un administrador invita por email a agentes o administradores (la invitación vence en 7 días). Desde Configuración se pueden cambiar roles, quitar personas y cancelar invitaciones.
-- **Conexión de Facebook obligatoria** después de ingresar. La página para publicar se elige en ese momento o más tarde.
+- **Conexión de Facebook obligatoria** después de ingresar (solo si el servidor tiene `META_APP_ID` y `META_APP_SECRET`). La página para publicar se elige en ese momento o más tarde.
 - **Contraseñas:** se guardan con scrypt (incluido en Node, N=2^15) y deben tener un mínimo de 10 caracteres. Se rechazan las contraseñas comunes y las que contienen el email.
 - **Privacidad:** las respuestas no revelan qué emails están registrados (registro duplicado, recuperación y reenvío responden igual).
 

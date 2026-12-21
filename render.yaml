@@ -20,11 +20,9 @@ services:
       - key: TRUST_PROXY
         value: "1"
       - key: BASE_URL
-        sync: false        # la dirección de Netlify, ej.: https://propdesk.netlify.app
+        sync: false        # la dirección del propio servicio, ej.: https://propdesk-api-0z6d.onrender.com
       - key: DATABASE_URL
         sync: false        # cadena de conexión de Neon (postgresql://...?sslmode=require)
-      - key: NETLIFY_PROXY_SECRET
-        sync: false        # el mismo valor que en Netlify (openssl rand -hex 32)
       - key: SESSION_SECRET
         generateValue: true
       - key: TOKEN_KEY
