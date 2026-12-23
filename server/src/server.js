@@ -14,6 +14,8 @@ import { properties } from './properties.js';
 import { conversations } from './conversations.js';
 import { whatsapp, waWebhook } from './whatsapp.js';
 import { publicApi } from './public.js';
+import { dataDeletion } from './datadeletion.js';
+import { legal } from './legal.js';
 import { read, isKey, mimeFor } from './storage.js';
 
 validateConfig();
@@ -53,6 +55,8 @@ app.use(rateLimit({ windowMs: 60e3, limit: 600, standardHeaders: 'draft-7', lega
 app.use(waWebhook);
 app.use(express.json({ limit: '40mb' })); // las fotos nuevas viajan como data URL
 app.use(publicApi);
+app.use(dataDeletion); // eliminación de datos de usuario (Meta): sin sesión ni cookies
+app.use(legal);        // política de privacidad pública
 
 // Fotos: van antes de la sesión para que nunca lleven cookies (se cachean en el navegador y en la CDN).
 if (cfg.storage === 'db') {
