@@ -37,6 +37,8 @@ services:
         sync: false
       - key: MAIL_FROM
         sync: false
+      - key: CONTACT_EMAIL
+        sync: false        # correo para pedidos de eliminación de datos (si falta, se usa el de MAIL_FROM)
       - key: GOOGLE_CLIENT_ID
         sync: false
       - key: GOOGLE_CLIENT_SECRET
