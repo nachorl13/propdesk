@@ -39,6 +39,8 @@ services:
         sync: false
       - key: CONTACT_EMAIL
         sync: false        # correo para pedidos de eliminación de datos (si falta, se usa el de MAIL_FROM)
+      - key: LEGAL_NAME
+        sync: false        # responsable que figura en /privacidad (si falta: PropDesk)
       - key: GOOGLE_CLIENT_ID
         sync: false
       - key: GOOGLE_CLIENT_SECRET

@@ -80,9 +80,9 @@ export async function deleteFacebookUserData(fbUserId) {
 }
 
 // ---------- Páginas ----------
-const esc = s => String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
-const contactEmail = () => process.env.CONTACT_EMAIL || (cfg.mailFrom.match(/<([^>]+@[^>]+)>/)?.[1] ?? (/^[^\s<>]+@[^\s<>]+$/.test(cfg.mailFrom) ? cfg.mailFrom : ''));
-const page = (title, body) => `<!doctype html><html lang="es"><head><meta charset="utf-8">
+export const esc = s => String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+export const contactEmail = () => process.env.CONTACT_EMAIL || (cfg.mailFrom.match(/<([^>]+@[^>]+)>/)?.[1] ?? (/^[^\s<>]+@[^\s<>]+$/.test(cfg.mailFrom) ? cfg.mailFrom : ''));
+export const page = (title, body) => `<!doctype html><html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)} · PropDesk</title>
 <style>body{margin:0;font-family:system-ui,sans-serif;background:#F5F6F8;color:#111827;line-height:1.6}
 main{max-width:720px;margin:0 auto;padding:48px 24px}h1{font-size:28px;margin:0 0 16px}h2{font-size:18px;margin:28px 0 8px}
