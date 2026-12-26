@@ -38,6 +38,21 @@ export function parseSignedRequest(signedRequest, appSecret = cfg.meta.appSecret
   } catch { return null; }
 }
 
+/**
+ * Pedido que llega desde la app de páginas (META_PAGES_APP_ID): su id de usuario es otro y solo se usó para
+ * vincular páginas, así que se borran las páginas y esa vinculación, sin tocar la cuenta ni el inicio de sesión.
+ */
+export async function deleteFacebookPagesData(pagesFbUserId) {
+  await tx(async c => {
+    const ids = (await c.query('SELECT user_id FROM facebook_connections WHERE pages_fb_user_id = $1', [pagesFbUserId])).rows.map(r => r.user_id);
+    for (const userId of ids) {
+      await c.query('DELETE FROM facebook_pages WHERE user_id = $1', [userId]);
+      await c.query('DELETE FROM facebook_connections WHERE user_id = $1 AND fb_user_id IS NULL', [userId]);
+      await c.query('UPDATE facebook_connections SET pages_fb_user_id = NULL, selected_page_id = NULL, updated_at = now() WHERE user_id = $1', [userId]);
+    }
+  });
+}
+
 /** Borra todo lo que PropDesk tiene de Facebook sobre ese usuario (y la cuenta si no tiene otra forma de entrar). */
 export async function deleteFacebookUserData(fbUserId) {
   const photoKeys = [];
@@ -112,13 +127,15 @@ Los pedidos por correo se completan en un máximo de 30 días.</p>`));
 
 // Meta envía un POST con el campo signed_request en formato de formulario.
 dataDeletion.post('/facebook/eliminar-datos', express.urlencoded({ extended: false, limit: '10kb' }), wrap(async (req, res) => {
-  const data = parseSignedRequest(req.body?.signed_request);
+  // Puede venir de la app de inicio de sesión o de la app de páginas: cada una firma con su propia clave.
+  let data = parseSignedRequest(req.body?.signed_request), fromPagesApp = false;
+  if (!data && cfg.meta.pages.appSecret) { data = parseSignedRequest(req.body?.signed_request, cfg.meta.pages.appSecret); fromPagesApp = !!data; }
   if (!data) return res.status(400).json({ error: 'signed_request inválido' });
 
   const code = crypto.randomBytes(10).toString('hex');
   await q("INSERT INTO data_deletion_requests (code, source) VALUES ($1, 'facebook')", [code]);
   try {
-    await deleteFacebookUserData(String(data.user_id));
+    await (fromPagesApp ? deleteFacebookPagesData : deleteFacebookUserData)(String(data.user_id));
     await q("UPDATE data_deletion_requests SET status = 'completed', completed_at = now() WHERE code = $1", [code]);
   } catch (e) {
     console.error('[eliminar-datos]', e.message);

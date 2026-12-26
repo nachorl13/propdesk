@@ -34,6 +34,13 @@ export const cfg = {
     // Los permisos de páginas se piden solo al vincular una página: requieren el caso de uso
     // "Administrar todo en tu página" en la app de Meta, y App Review para usuarios que no son de la app.
     pageScopes: ['pages_show_list', 'pages_manage_posts', 'pages_read_engagement'],
+    // App de Meta aparte, solo para vincular páginas (caso de uso "Administrar todo en tu página").
+    // META_PAGES_CONFIG_ID: id de una configuración de Facebook Login for Business; si está, reemplaza a scope.
+    pages: {
+      appId: env('META_PAGES_APP_ID'),
+      appSecret: env('META_PAGES_APP_SECRET'),
+      configId: env('META_PAGES_CONFIG_ID'),
+    },
   },
   // true: para usar el panel hay que conectar Facebook. Por defecto no: Facebook solo hace falta para publicar.
   requireFacebook: env('REQUIRE_FACEBOOK') === 'true',
@@ -45,10 +52,12 @@ export const cfg = {
 export const enabled = {
   google: !!(cfg.google.id && cfg.google.secret),
   facebook: !!(cfg.meta.appId && cfg.meta.appSecret),
+  facebookPagesApp: !!(cfg.meta.pages.appId && cfg.meta.pages.appSecret),
   whatsapp: !!(cfg.meta.appSecret && cfg.waVerifyToken),
   // Sin SMTP no se pueden mandar emails: las cuentas nuevas quedan verificadas al crearse y los enlaces
   // (recuperar contraseña, invitaciones) se escriben en el log del servidor.
   email: !!cfg.smtpUrl,
+  facebookPages: !!(cfg.meta.appId && cfg.meta.appSecret) || !!(cfg.meta.pages.appId && cfg.meta.pages.appSecret),
   requireFacebook: !!(cfg.meta.appId && cfg.meta.appSecret) && cfg.requireFacebook,
 };
 
@@ -59,6 +68,7 @@ export function validateConfig() {
     if (cfg.sessionSecret.length < 32) errors.push('SESSION_SECRET debe tener al menos 32 caracteres.');
     if (!/^[0-9a-f]{64}$/i.test(cfg.tokenKey)) errors.push('TOKEN_KEY debe ser de 64 caracteres hexadecimales (32 bytes).');
     if (!cfg.baseUrl.startsWith('https://')) errors.push('BASE_URL debe usar https:// en producción.');
+    if (!!cfg.meta.pages.appId !== !!cfg.meta.pages.appSecret) errors.push('META_PAGES_APP_ID y META_PAGES_APP_SECRET van juntos: cargá los dos o ninguno.');
     if (!enabled.facebook) warnings.push('Falta META_APP_ID o META_APP_SECRET: la conexión con Facebook queda desactivada hasta que los cargues.');
     if (!cfg.smtpUrl) warnings.push('Falta SMTP_URL: no se envían emails. Las cuentas nuevas quedan verificadas sin confirmar el email y los enlaces de recuperación e invitación se escriben en este log.');
     if (!['disk', 'db'].includes(cfg.storage)) errors.push('STORAGE debe ser "disk" o "db".');

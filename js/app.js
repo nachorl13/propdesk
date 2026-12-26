@@ -742,7 +742,7 @@
         <div class="panel"><h2>${icon('fb')} Facebook</h2>
           ${!fb.connected ? `<div class="stat"><span>Estado</span><b class="down">Sin conectar</b></div>
             <p class="muted">PropDesk funciona sin Facebook. Conectalo cuando quieras publicar las propiedades en la página de la inmobiliaria.</p>
-            ${API.features.facebook ? `<div class="row"><button class="btn fb" data-act="reconnect">${icon('fb')} Conectar Facebook</button></div>` : '<p class="muted">La integración con Facebook todavía no está configurada en el servidor.</p>'}` : `
+            ${API.features.facebookPages ? `<div class="row"><button class="btn fb" data-act="fbpages">${icon('fb')} Vincular mis páginas</button></div>` : '<p class="muted">La integración con Facebook todavía no está configurada en el servidor.</p>'}` : `
           <div class="stat"><span>Cuenta</span><b>${esc(fb.name || u.name)}</b></div>
           ${fb.pages.length ? `<label style="margin:12px 0">Página donde se publican ventas y alquileres<select id="cpage">${fb.pageId ? '' : '<option value="">Elegí una página</option>'}${fb.pages.map(p => opt(p.id, fb.pageId, p.name)).join('')}</select></label>`
             : '<p class="muted">Todavía no hay páginas vinculadas: podés usar PropDesk, pero no publicar en Facebook. Para publicar, vinculá la página de la inmobiliaria (Facebook te va a pedir permiso para administrarla).</p>'}
